@@ -1,9 +1,9 @@
 LoadParam r5, 1
 LoadConstFalse r2
-JGreaterEqualNLong L478, r5, r2
+JGreaterEqualNLong L496, r5, r2
 JmpFalse L24, r5
 LoadConstTrue r1
-JNotGreaterEqualNLong L270, r5, r1
+JNotGreaterEqualNLong L288, r5, r1
 L24:
 LoadConstTrue r3
 JNotGreaterEqualN L45, r5, r3
@@ -15,38 +15,43 @@ Ret r1
 L45:
 GetGlobalObject r4
 TryGetById r6, r4, 1, "inflight"
-JmpTrueLong L266, r6
+JmpTrueLong L284, r6
 TryGetById r6, r4, 2, "viewRef"
 GetByIdShort r6, r6, 3, "current"
-JmpFalseLong L262, r6
-GetByIdShort r8, r6, 4, "status"
-LoadConstString r7, "active"
-JNotGreaterEqualNLong L262, r8, r7
+JmpFalseLong L280, r6
+GetByIdShort r7, r6, 4, "display"
+JmpFalseLong L280, r7
 GetByIdShort r7, r6, 5, "pending"
-JmpTrueLong L262, r7
-GetByIdShort r7, r6, 6, "display"
-GetByIdShort r8, r7, 7, "turn"
-TryGetById r7, r4, 8, "seat"
-JNotGreaterEqualNLong L262, r8, r7
-TryGetById r7, r4, 9, "encodeURIComponent"
-TryGetById r9, r4, 10, "JSON"
-GetByIdShort r8, r9, 11, "stringify"
-GetByIdShort r6, r6, 6, "display"
+JmpTrueLong L280, r7
+GetByIdShort r8, r6, 6, "status"
+LoadConstString r7, "active"
+JGreaterEqualN L130, r8, r7
+GetByIdShort r7, r6, 4, "display"
+GetByIdShort r7, r7, 7, "winner"
+LoadConstNull r1
+JGreaterNLong L276, r7, r1
+L130:
+TryGetById r7, r4, 8, "encodeURIComponent"
+TryGetById r9, r4, 9, "JSON"
+GetByIdShort r8, r9, 10, "stringify"
+GetByIdShort r6, r6, 4, "display"
 Call2 r6, r8, r9, r6
 LoadConstUndefined r1
 Call2 r8, r7, r1, r6
 PutByIdLoose r4, r3, 0, "inflight"
-TryGetById r7, r4, 12, "fetch"
+TryGetById r7, r4, 11, "fetch"
+TryGetById r9, r4, 12, "seat"
 LoadConstString r6, "http://127.0.0.1:37461/"
+Add r6, r6, r9
 Add r6, r6, r8
 Call2 r9, r7, r1, r6
 GetByIdShort r8, r9, 13, "then"
 GetByIdShort r7, r4, 14, "effect"
 GetByIdShort r6, r4, 14, "effect"
 Call3 r6, r8, r9, r7, r6
-JNotGreaterEqualN L212, r5, r3
+JNotGreaterEqualN L226, r5, r3
 Ret r1
-L212:
+L226:
 TryGetById r7, r4, 15, "setInterval"
 GetByIdShort r6, r4, 14, "effect"
 LoadConstInt r0, 1000
@@ -57,73 +62,76 @@ GetByIdShort r4, r6, 16, "bind"
 LoadConstNull r1
 Call3 r4, r4, r6, r1, r2
 Ret r4
-L262:
+L276:
 LoadConstUndefined r1
 Ret r1
-L266:
+L280:
 LoadConstUndefined r1
 Ret r1
-L270:
+L284:
+LoadConstUndefined r1
+Ret r1
+L288:
 GetGlobalObject r4
 PutByIdLoose r4, r2, 0, "inflight"
 TryGetById r6, r4, 0, "alive"
-JmpFalse L295, r6
+JmpFalse L313, r6
 GetByIdShort r6, r5, 17, "headers"
-JmpTrue L299, r6
-L295:
+JmpTrue L317, r6
+L313:
 LoadConstUndefined r1
 Ret r1
-L299:
+L317:
 GetByIdShort r9, r5, 17, "headers"
 GetByIdShort r6, r9, 18, "get"
 LoadConstString r5, "status"
 Call2 r7, r6, r9, r5
-JmpTrue L325, r7
+JmpTrue L343, r7
 LoadConstUndefined r1
 Ret r1
-L325:
+L343:
 TryGetById r5, r4, 2, "viewRef"
 GetByIdShort r5, r5, 3, "current"
-JmpFalseLong L474, r5
-GetByIdShort r8, r5, 4, "status"
+JmpFalseLong L492, r5
+GetByIdShort r8, r5, 6, "status"
 LoadConstString r6, "active"
-JNotGreaterEqualN L474, r8, r6
+JNotGreaterEqualN L492, r8, r6
 GetByIdShort r6, r5, 5, "pending"
-JmpTrue L474, r6
-GetByIdShort r6, r5, 6, "display"
-GetByIdShort r8, r6, 7, "turn"
-TryGetById r6, r4, 8, "seat"
-JNotGreaterEqualN L474, r8, r6
-TryGetById r6, r4, 9, "encodeURIComponent"
-TryGetById r10, r4, 10, "JSON"
-GetByIdShort r8, r10, 11, "stringify"
-GetByIdShort r5, r5, 6, "display"
+JmpTrue L492, r6
+GetByIdShort r6, r5, 4, "display"
+GetByIdShort r8, r6, 19, "turn"
+TryGetById r6, r4, 12, "seat"
+JNotGreaterEqualN L492, r8, r6
+TryGetById r6, r4, 8, "encodeURIComponent"
+TryGetById r10, r4, 9, "JSON"
+GetByIdShort r8, r10, 10, "stringify"
+GetByIdShort r5, r5, 4, "display"
 Call2 r5, r8, r10, r5
 LoadConstUndefined r1
 Call2 r6, r6, r1, r5
 GetByIdShort r8, r9, 18, "get"
 LoadConstString r5, "state"
 Call2 r5, r8, r9, r5
-JNotGreaterEqualN L472, r6, r5
-TryGetById r6, r4, 10, "JSON"
-GetByIdShort r5, r6, 19, "parse"
+JNotGreaterEqualN L490, r6, r5
+TryGetById r6, r4, 9, "JSON"
+GetByIdShort r5, r6, 20, "parse"
 Call2 r5, r5, r6, r7
-GetByIdShort r6, r5, 20, "type"
-JmpFalse L470, r6
-TryGetById r4, r4, 21, "submit"
+GetByIdShort r6, r5, 21, "type"
+JmpFalse L488, r6
+TryGetById r4, r4, 22, "submit"
 Call2 r4, r4, r1, r5
-L470:
+L488:
 Ret r1
-L472:
+L490:
 Ret r1
-L474:
+L492:
 LoadConstUndefined r1
 Ret r1
-L478:
+L496:
 GetGlobalObject r4
 PutByIdLoose r4, r2, 2, "alive"
-TryGetById r5, r4, 22, "clearInterval"
-TryGetById r4, r4, 23, "intervalId"
+TryGetById r5, r4, 23, "clearInterval"
+TryGetById r4, r4, 24, "intervalId"
 LoadConstUndefined r2
 Call2 r4, r5, r2, r4
 Ret r2

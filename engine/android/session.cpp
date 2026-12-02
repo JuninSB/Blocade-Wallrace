@@ -59,13 +59,13 @@ public:
             ++revision;
             return reply("ok", token);
         }
-        if (command == "suggest") {
+        if (command == "suggest" || command == "ponder") {
             int depth = 6, milliseconds = 450;
             std::optional<int> previous_square;
             input >> std::ws;
             if (!input.eof()) {
                 if (!(input >> depth >> milliseconds) || depth < 1 || depth > 12 ||
-                    milliseconds < 1 || milliseconds > 10000) return reply("invalid");
+                    milliseconds < 1 || milliseconds > (command == "ponder" ? 120000 : 10000)) return reply("invalid");
                 if (input >> extra) {
                     int row, col;
                     if (extra != "avoid" || !(input >> row >> col) ||
@@ -74,7 +74,10 @@ public:
                     previous_square = row * 9 + col;
                 }
             }
-            const auto choice = analyze(position, depth, std::chrono::milliseconds{milliseconds}, previous_square);
+            const auto progress = [&](const Analysis& result) {
+                if (command == "ponder") reply("info", notation(result.best), result.depth);
+            };
+            const auto choice = analyze(position, depth, std::chrono::milliseconds{milliseconds}, previous_square, progress);
             return choice ? reply("ok", notation(choice->best), choice->depth) : reply("finished");
         }
         reply("invalid");

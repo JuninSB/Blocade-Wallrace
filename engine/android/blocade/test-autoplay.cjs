@@ -28,7 +28,7 @@ async function main() {
     timer();
     assert.equal(requests.length, 1, 'only one analysis may be in flight');
     function reply(request) {
-        const state = request.url.split('/').pop();
+        const state = request.url.split('/').pop().slice(1);
         request.resolve({ headers: { get(name) {
             if (name === 'status') return '{"type":"move","to":{"r":7,"c":4}}';
             if (name === 'state') return state;
@@ -58,6 +58,15 @@ async function main() {
     reply(requests[3]);
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(moves.length, 1, 'cleanup invalidates in-flight results');
+    context.alive = true;
+    context.inflight = false;
+    game.turn = 1;
+    context.effect(true);
+    assert.equal(requests.length, 5, 'opponent turn triggers a ponder request');
+    assert.ok(requests[4].url.split('/').pop().startsWith('0%7B'), 'request includes our seat');
+    reply(requests[4]);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(moves.length, 1, 'opponent turn must never submit a move');
     console.log('Autoplay validado para posição atual, estado antigo e encerramento.');
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

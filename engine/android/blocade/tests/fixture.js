@@ -5,14 +5,14 @@ var output = [];
 var requestCount = 0;
 function fetch(url) {
   requestCount++;
-  reqState = url.substring(url.lastIndexOf('/')+1);
+  reqState = url.substring(url.lastIndexOf('/')+2);
   return {then: function(resolve) {resolver = resolve;}};
 }
 function setInterval(fn, delay, arg) {callback = function(){fn(arg)}; return 7;}
 function clearInterval(id) { output.push('clear:'+id); }
 function pool() {
   return [JSON.stringify, JSON.parse, encodeURIComponent, 'http://127.0.0.1:37461/',
-    'status', 'state', 'active', 'pending', 'headers', 'get', 'display', 'turn', 'type',
+    'status', 'state', 'active', 'pending', 'headers', 'get', 'display', 'turn', 'type', 'winner',
     Function.prototype.bind, setInterval, clearInterval, fetch];
 }
 globalThis.pool = pool;
@@ -30,12 +30,21 @@ callback();
 if (requestCount !== 1) output.push('duplicate');
 h.ref.current.display.turn = 1;
 first({headers:{get:function(name){if(name==='status')return '{"type":"move"}';if(name==='state')return firstState;}}});
+callback();
+if (requestCount !== 2) output.push('missing-ponder');
+var opponent = resolver;
+var opponentState = reqState;
+opponent({headers:{get:function(name){if(name==='status')return '{"type":"move"}';if(name==='state')return opponentState;}}});
 h.ref.current.display.turn = 0;
 callback();
-if (requestCount !== 2) output.push('missing');
+if (requestCount !== 3) output.push('missing');
 var second = resolver;
 var secondState = reqState;
 second({headers:{get:function(name){if(name==='status')return '{"type":"move"}';if(name==='state')return secondState;}}});
+h.ref.current.status = "finished";
+h.ref.current.display.winner = 0;
+callback();
+if (requestCount !== 4) output.push("missing-result");
 cleanup();
 second({headers:{get:function(name){if(name==='status')return '{"type":"move"}';if(name==='state')return secondState;}}});
 print(output.join('|'));

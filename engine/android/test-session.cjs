@@ -94,3 +94,14 @@ assert.equal(historyRun.status, 0, historyRun.stderr);
 assert.deepEqual(historyRun.stdout.trimEnd().split('\n').map(line => line.split('\t')[0]),
     ['ok', 'invalid', 'invalid', 'invalid', 'invalid']);
 console.log('Histórico validado: casa anterior e rejeição de parâmetros inválidos.');
+
+const ponderRun = spawnSync(process.argv[2], [], {
+    input: 'ponder 0 3 200\nstate\nponder 0 3 120001\n', encoding: 'utf8', timeout: 10000,
+});
+assert.ifError(ponderRun.error);
+assert.equal(ponderRun.status, 0, ponderRun.stderr);
+const ponderRows = ponderRun.stdout.trimEnd().split('\n').map(line => line.split('\t'));
+assert.ok(ponderRows.some(row => row[0] === 'info' && Number(row[7]) >= 1), 'ponder streams completed depths');
+assert.deepEqual(ponderRows.slice(-3).map(row => row[0]), ['ok', 'ok', 'invalid']);
+assert.equal(ponderRows.at(-2)[1], '0', 'ponder must not change the position');
+console.log('Ponder validado: resultados intermediários, limite e estado preservado.');

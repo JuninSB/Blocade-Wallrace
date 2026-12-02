@@ -5,6 +5,9 @@ import android.app.AlertDialog;
 import android.app.Application;
 import android.content.ContentProvider;
 import android.content.ContentValues;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.net.Uri;
@@ -15,6 +18,15 @@ import android.view.WindowInsets;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.Toast;
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.text.DateFormat;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.Date;
 
 public final class WallraceEntryProvider extends ContentProvider
         implements Application.ActivityLifecycleCallbacks {
@@ -68,6 +80,10 @@ public final class WallraceEntryProvider extends ContentProvider
         controls.setOrientation(LinearLayout.VERTICAL);
         controls.addView(button);
         controls.addView(profileButton);
+        Button historyButton = new Button(activity);
+        historyButton.setText("Histórico");
+        historyButton.setOnClickListener(view -> showHistory(activity));
+        controls.addView(historyButton);
 
         float density = activity.getResources().getDisplayMetrics().density;
         int margin = Math.round(12 * density);
@@ -87,6 +103,36 @@ public final class WallraceEntryProvider extends ContentProvider
         });
         decor.addView(controls, layout);
         controls.requestApplyInsets();
+    }
+
+    private static void showHistory(Activity activity) {
+        File[] matches = WallraceBridge.historyDirectory(activity)
+                .listFiles((directory, name) -> name.endsWith(".jsonl"));
+        AlertDialog.Builder dialog = new AlertDialog.Builder(activity).setTitle("Histórico de partidas");
+        if (matches == null || matches.length == 0) {
+            dialog.setMessage("Nenhuma partida registrada ainda.").setPositiveButton("Fechar", null).show();
+            return;
+        }
+        Arrays.sort(matches, Comparator.comparing(File::getName).reversed());
+        String[] labels = new String[matches.length];
+        DateFormat format = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.MEDIUM);
+        for (int i = 0; i < matches.length; i++) {
+            String name = matches[i].getName();
+            labels[i] = format.format(new Date(Long.parseLong(name.substring(0, name.indexOf('-')))));
+        }
+        dialog.setItems(labels, (selection, index) -> new AlertDialog.Builder(activity)
+                .setTitle(labels[index]).setMessage("Copie a partida em JSONL para analisá-la depois.")
+                .setNegativeButton("Cancelar", null)
+                .setPositiveButton("Copiar JSONL", (confirm, which) -> {
+                    try {
+                        String contents = new String(Files.readAllBytes(matches[index].toPath()), StandardCharsets.UTF_8);
+                        ClipboardManager clipboard = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
+                        clipboard.setPrimaryClip(ClipData.newPlainText(matches[index].getName(), contents));
+                        Toast.makeText(activity, "Partida copiada", Toast.LENGTH_SHORT).show();
+                    } catch (IOException error) {
+                        Toast.makeText(activity, "Falha ao ler a partida", Toast.LENGTH_SHORT).show();
+                    }
+                }).show()).show();
     }
 
     @Override public void onActivityStarted(Activity activity) {}

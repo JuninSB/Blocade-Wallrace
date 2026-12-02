@@ -35,6 +35,33 @@ O arquivo `resultados-simulacoes-medium.json` contém uma execução local; cada
 partida para após quatro ocorrências da mesma posição ou 200 jogadas e registra
 esse encerramento sem assumir que seja uma regra do jogo.
 
+Durante a vez adversária, a ponte prevê uma jogada e aprofunda a resposta por
+até 120 segundos, transmitindo cada profundidade concluída. Ao receber a posição
+real, ela só reaproveita a busca se peões, paredes, reservas e turno coincidirem;
+se não coincidirem ou ainda não houver resultado, inicia a busca normal. Quando
+acerta, a busca pode continuar durante o tempo do perfil na própria vez. Ela é
+cancelada ao desligar o Auto, trocar de perfil, encerrar a atividade ou parar de
+receber atualizações. O histórico completo da partida não é fornecido à ponte.
+
+## Revisão de partidas
+
+O botão **Histórico** lista as partidas observadas por esta versão, inclusive com
+o Auto desligado. Selecione uma partida e copie o JSONL para um arquivo. Cada
+registro contém posições, sugestões do Auto quando disponíveis e o resultado
+quando ele chega à ponte. Uma partida interrompida pode ficar incompleta.
+
+Em um Linux com C++20 e Node.js, a partir da raiz do projeto:
+
+```sh
+c++ -std=c++20 -O2 engine/engine.cpp engine/android/session.cpp -o wallrace-session
+node engine/android/review-match.cjs ./wallrace-session partida.jsonl 2500
+```
+
+O relatório distingue o lance inferido entre posições adjacentes da sugestão
+registrada e da recomendação da nova busca. Lacunas que impedem inferir o lance
+aparecem como `null`. Uma divergência é uma posição para investigar, sem
+atribuir automaticamente um erro ou ajustar os pesos da engine.
+
 `engine/android/blocade/build.sh` recebe um diretório com a base e os splits da mesma
 versão e o caminho de saída. Requer JDK 17, o compilador ARM64 do NDK em `CXX`,
 `ANDROID_JAR`, `R8_JAR`, `APKSIGNER_JAR`, `APKEDITOR_JAR` (1.4.9),

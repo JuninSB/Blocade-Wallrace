@@ -39,7 +39,7 @@ const substitutions = [
     [/TryGetById r4, r4, \d+, "intervalId"/g, 'LoadFromEnvironment r4, r11, 1'],
     [/TryGetById r6, r4, \d+, "viewRef"/g, 'LoadFromEnvironment r6, r12, 35'],
     [/TryGetById r5, r4, \d+, "viewRef"/g, 'LoadFromEnvironment r5, r12, 35'],
-    [/TryGetById r7, r4, \d+, "seat"/g, 'LoadFromEnvironment r7, r12, 1'],
+    [/TryGetById r9, r4, \d+, "seat"/g, 'LoadFromEnvironment r9, r12, 1'],
     [/TryGetById r6, r4, \d+, "seat"/g, 'LoadFromEnvironment r6, r12, 1'],
     [/GetByIdShort r7, r4, \d+, "effect"/g, 'CreateClosure r7, r11, 38693'],
     [/GetByIdShort r6, r4, \d+, "effect"/g, 'CreateClosure r6, r11, 38693'],
@@ -51,7 +51,7 @@ for (const [pattern, replacement] of substitutions) {
 }
 code = code.replace(/^(GetByIdShort|GetById|TryGetById) (r\d+), (r\d+), (\d+), "([^"]+)"$/gm,
     (_, op, dest, source, cache, name) => {
-        const wide = op === 'GetByIdShort' && ['display', 'pending', 'bind', 'parse'].includes(name);
+        const wide = op === 'GetByIdShort' && ['display', 'pending', 'bind', 'parse', 'winner'].includes(name);
         return (wide ? 'GetById' : op) + ' ' + dest + ', ' + source + ', ' + (+cache + 9) + ', "' + name + '"';
     });
 let result = [

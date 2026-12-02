@@ -113,6 +113,50 @@ int check() {
     p.pawns = {13, 67};
     const auto repeat_win = analyze(p, 3, 5000ms, 4);
     ok &= require(repeat_win && notation(repeat_win->best) == "e9", "never avoid immediate win");
+    const auto check_routes = [&](const Position& board) {
+        std::array<Route, 2> routes{};
+        for (int player = 0; player < 2; ++player)
+            routes[player].distance = board.distance(player, &routes[player]);
+        for (int row = 0; row < 8; ++row) {
+            for (int col = 0; col < 8; ++col) {
+                for (auto kind : {Kind::horizontal, Kind::vertical}) {
+                    std::array<int, 2> normal{}, cached{};
+                    const Move wall{kind, row, col};
+                    const bool a = board.after(wall, &normal).has_value();
+                    const bool b = board.after(wall, &cached, &routes).has_value();
+                    if (a != b || (a && normal != cached)) return false;
+                }
+            }
+        }
+        return true;
+    };
+    Position detour;
+    play(detour, "d5h");
+    play(detour, "f3h");
+    play(detour, "f5h");
+    ok &= require(check_routes(initial) && check_routes(detour), "cached wall routes match fresh BFS");
+    Position tactic;
+    bool setup = play(tactic, "d9v") && play(tactic, "e9v") && play(tactic, "e4h");
+    tactic.pawns = {22, 3};
+    tactic.turn = 0;
+    const auto forced = analyze(tactic, 1, 5000ms);
+    ok &= require(setup && forced && notation(forced->best) == "e8" && forced->score == 29997,
+                  "prefer forced win in three plies over tempting wall");
+    auto after_advance = tactic.after(*parse("e8"));
+    if (after_advance) {
+        const auto wins_after = [&](Move reply) {
+            const auto next = after_advance->after(reply);
+            if (!next) return true;
+            const auto finish = next->after(*parse("e9"));
+            return finish && finish->finished();
+        };
+        for (const auto reply : after_advance->pawn_moves())
+            ok &= require(wins_after(reply), "forced win survives pawn reply");
+        for (int row = 0; row < 8; ++row)
+            for (int col = 0; col < 8; ++col)
+                for (auto kind : {Kind::horizontal, Kind::vertical})
+                    ok &= require(wins_after({kind, row, col}), "forced win survives wall reply");
+    }
     if (ok) std::cout << "checks passed\n";
     return ok ? 0 : 1;
 }
